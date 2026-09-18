@@ -1,7 +1,7 @@
 /*
  * This file is part of DGD, https://github.com/dworkin/dgd
  * Copyright (C) 1993-2010 Dworkin B.V.
- * Copyright (C) 2010-2024 DGD Authors (see the commit log for details)
+ * Copyright (C) 2010-2026 DGD Authors (see the commit log for details)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as
@@ -1399,7 +1399,16 @@ Connection *Connection::createTelnet6(int port)
 
     fd = tdescs[port].in6;
     if (fd >= 0) {
-	return XConnection::create6(fd, port);
+	XConnection *conn;
+	int on;
+
+	conn = XConnection::create6(fd, port);
+	if (conn != (XConnection *) NULL) {
+	    on = 1;
+	    setsockopt(conn->fd, SOL_SOCKET, SO_KEEPALIVE, (char *) &on,
+		       sizeof(on));
+	}
+	return conn;
     }
 # endif
     return (Connection *) NULL;
@@ -1443,7 +1452,16 @@ Connection *Connection::createTelnet(int port)
 
     fd = tdescs[port].in4;
     if (fd >= 0) {
-	return XConnection::create(fd, port);
+	XConnection *conn;
+	int on;
+
+	conn = XConnection::create(fd, port);
+	if (conn != (XConnection *) NULL) {
+	    on = 1;
+	    setsockopt(conn->fd, SOL_SOCKET, SO_KEEPALIVE, (char *) &on,
+		       sizeof(on));
+	}
+	return conn;
     }
     return (Connection *) NULL;
 }
